@@ -1,0 +1,20 @@
+# Local machining files and exam materials must be reviewed before publication.
+*.tap
+*.nc
+*.cnc
+*.gcode
+*.pdf
+!tests/fixtures/teaching-powermill.tap
+
+# Local state and generated output
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+coverage/
+.tmp*/
+*.log
+.DS_Store
+Thumbs.db
+/.openai/

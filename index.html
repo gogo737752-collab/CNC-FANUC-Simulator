@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CNC 乙級銑床｜FANUC 程式路徑模擬器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">◎</span><div><strong>CNC LAB</strong><small>乙級銑床 · FANUC 刀路練習</small></div></div>
+    <div class="top-actions"><a class="text-link" href="docs/USER_GUIDE.zh-TW.md">操作教學 ↗</a><span class="badge">本機離線版</span></div>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">CNC 銑床 · 教學模擬</p><h1>看見每一行程式的刀路</h1><p>輸入或匯入 FANUC 風格 G-code，逐段檢查 XY 路徑、Z 深度與程式警示。</p></div>
+      <div class="intro-note"><strong>示範毛胚</strong><span>預設 100 × 60 × 20 mm</span><small>尺寸僅供操作教學。請依自己的練習工件設定；內建程式不是技能檢定題解。</small></div>
+    </section>
+    <section class="toolbar" aria-label="模擬操作">
+      <div class="primary-actions"><button id="simulate" class="button primary">▶ 解析程式</button><button id="play" class="button">▶ 播放</button><button id="step" class="button">下一段</button><button id="reset" class="button">回到起點</button><label class="optional-stop"><input id="optional-stop" type="checkbox">M01 選擇性停止</label></div>
+      <div class="secondary-actions"><label class="button file-button">匯入 TAP / NC / TXT / CNC<input id="file" type="file" accept=".nc,.tap,.txt,.gcode,.cnc,text/plain"></label><select id="file-encoding" aria-label="檔案編碼"><option value="auto">自動 UTF-8 / Big5</option><option value="utf-8">UTF-8</option><option value="big5">Big5</option><option value="cp950">CP950</option></select><button id="download" class="button">下載程式</button><button id="example" class="button quiet">載入示範</button></div>
+    </section>
+    <p id="import-status" class="subtle"></p><label class="optional-stop"><input id="coordinate-only" type="checkbox">程式座標預覽：缺少實測刀長／H 值時不驗證機械、刀尖與材料足跡</label><section class="workspace">
+      <div class="editor-panel panel">
+        <div class="panel-heading"><div><p class="eyebrow">01 / PROGRAM</p><h2>程式編輯器</h2></div><span id="line-count" class="subtle">0 行</span></div>
+        <div class="editor-wrap"><div id="gutter" class="gutter" aria-hidden="true"></div><div class="code-area"><div id="active-line" class="active-line" hidden></div><textarea id="program" spellcheck="false" aria-label="FANUC G-code 程式" autocomplete="off" autocapitalize="off"></textarea></div></div>
+        <div class="editor-footer"><span>支援 G00–G03、G28、G81/G83、M01 等常用指令</span><span id="save-state">自動儲存在此瀏覽器</span></div>
+      </div>
+      <div class="visual-panel panel">
+        <div class="panel-heading"><div><p class="eyebrow">02 / TOOLPATH</p><h2>刀具路徑</h2></div><div class="legend"><span><i class="dot rapid"></i>快速移動</span><span><i class="dot cutting"></i>補正後刀路</span></div></div>
+        <div class="view-options"><label><input id="show-original" type="checkbox" checked>原始程式輪廓</label><label><input id="show-compensated" type="checkbox" checked>補正後刀路</label><label><input id="show-sweep" type="checkbox">刀具掃掠</label><label title="依平底刀、球刀球頭與鑽尖角度投影 Z<0 的 XY 切削足跡；不代表 3D 剩料"><input id="show-cut-preview" type="checkbox">2D 切削足跡</label></div>
+        <div class="canvas-wrap"><canvas id="path-canvas" aria-label="XY 平面刀具路徑圖"></canvas><div id="canvas-empty" class="canvas-empty">輸入程式後按「解析程式」</div><div class="canvas-controls"><label class="view-select-label" for="path-view">視角</label><select id="path-view" aria-label="刀路視角"><option value="xy">XY 俯視</option><option value="xz">XZ 正視</option><option value="yz">YZ 側視</option><option value="iso">等角視圖</option></select><button id="zoom-out" type="button" aria-label="縮小刀路">−</button><output id="zoom-label" aria-live="polite">100%</output><button id="zoom-in" type="button" aria-label="放大刀路">＋</button><button id="zoom-fit" type="button" aria-label="縮放至完整刀路">適合</button></div><div class="axis-label y" id="axis-v">Y+</div><div class="axis-label x" id="axis-u">X+</div></div>
+        <div class="scrubber"><button id="prev" class="icon-button" aria-label="上一段">‹</button><input id="progress" type="range" min="0" max="0" value="0" aria-label="刀路進度"><button id="next" class="icon-button" aria-label="下一段">›</button><span id="progress-label">0 / 0</span></div>
+        <div class="position-row"><div><span>X</span><strong id="pos-x">0.000</strong></div><div><span>Y</span><strong id="pos-y">0.000</strong></div><div><span>Z</span><strong id="pos-z">0.000</strong></div><div><span>模式</span><strong id="pos-mode">—</strong></div></div>
+        <div class="state-readout"><span id="tool-state">刀具 T—</span><span id="comp-state">G40 · H— · D—</span><span id="machine-state">主軸機械座標 —</span><span id="tip-state">刀尖工件座標 —</span></div><div id="current-command" class="current-command" aria-live="polite">目前執行：尚未播放</div>
+      </div>
+      <div class="settings-panel panel">
+        <div class="panel-heading"><div><p class="eyebrow">03 / SETUP</p><h2>毛胚與顯示</h2></div></div>
+        <div class="settings-grid"><label>寬 X <span>mm</span><input id="stock-x" type="number" min="0.1" max="10000" step="0.1" value="100"></label><label>高 Y <span>mm</span><input id="stock-y" type="number" min="0.1" max="10000" step="0.1" value="60"></label><label>厚 Z <span>mm</span><input id="stock-z" type="number" min="0.1" max="10000" step="0.1" value="20"></label><label>原點 X <span>mm</span><input id="origin-x" type="number" step="0.1" value="0"></label><label>原點 Y <span>mm</span><input id="origin-y" type="number" step="0.1" value="0"></label><label>備用刀徑 <span>mm</span><input id="tool-d" type="number" min="0.1" max="1000" step="0.1" value="6"></label><label>G83 d 退避 <span>mm</span><input id="g83-clearance" type="number" min="0" max="100" step="0.1" value="1"></label></div>
+        <div class="setting-hint">毛胚中心預設在 X0 Y0；Z0 為毛胚上表面。G83 d 預設 1 mm 僅為模擬假設。刀具實際尺寸與 H/D 補正表分開設定。</div>
+        <div class="depth-heading"><strong>Z 深度</strong><span>上表面 0 mm</span></div><canvas id="depth-canvas" aria-label="Z 深度側視圖"></canvas>
+      </div>
+      <div class="library-panel panel"><div class="panel-heading"><div><p class="eyebrow">04 / TOOL LIBRARY</p><h2>刀具庫與補正表</h2></div><span id="library-status" class="subtle">儲存於此瀏覽器</span></div>
+        <div class="library-columns"><div class="library-section"><div class="mini-heading"><strong>實際刀具尺寸 <span id="tool-count" class="subtle"></span></strong><div class="library-actions"><button id="export-tools" class="button quiet">匯出 JSON</button><label class="button file-button">匯入 JSON<input id="import-tools" type="file" accept=".json,application/json"></label><button id="add-presets" class="button quiet" type="button">加入教學刀組</button><button id="add-tool" class="button" type="button">新增刀具</button></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>刀號</th><th>類型</th><th>刀徑</th><th>鑽尖角 °</th><th>實際刀長</th><th>有效刃長</th><th>H號</th><th>D號</th><th>刀尖半徑</th><th>刃數</th><th>刀柄直徑</th><th>刀柄長度</th><th>角度定義</th><th>名稱</th><th></th></tr></thead><tbody id="tool-table"></tbody></table></div><p class="preset-hint">教學刀組含平底刀、球刀、鑽頭與倒角刀。鑽尖角可輸入大於 0、小於 180° 的數值；舊鑽頭缺少角度時以 118° 教學預設補入。尺寸及 H/D 值並非實測或官方題目設定，使用前請自行修改。</p></div>
+        <div class="library-section"><div class="mini-heading"><strong>H 刀長補正 · mm</strong><button id="add-h" class="button">新增 H</button></div><div class="table-scroll"><table class="data-table"><thead><tr><th>H 號</th><th>補正值</th><th></th></tr></thead><tbody id="h-table"></tbody></table></div><div class="mini-heading d-heading"><strong>D 刀徑半徑補正 · mm</strong><button id="add-d" class="button">新增 D</button></div><div class="table-scroll"><table class="data-table"><thead><tr><th>D 號</th><th>半徑補正值</th><th></th></tr></thead><tbody id="d-table"></tbody></table></div></div></div>
+        <details class="coordinate-setup"><summary>座標基準設定：G54、G28 參考點與初始程式座標</summary><div class="coordinate-grid"><label>G54 機械 X <input id="machine-origin-x" type="number" step="0.1" value="0"></label><label>G54 機械 Y <input id="machine-origin-y" type="number" step="0.1" value="0"></label><label>G54 機械 Z <input id="machine-origin-z" type="number" step="0.1" value="0"></label><label>G28 參考點機械 X <input id="reference-x" type="number" step="0.1" value="0"></label><label>G28 參考點機械 Y <input id="reference-y" type="number" step="0.1" value="0"></label><label>G28 參考點機械 Z <input id="reference-z" type="number" step="0.1" value="50"></label><label>初始程式 X <input id="start-x" type="number" step="0.1" value="0"></label><label>初始程式 Y <input id="start-y" type="number" step="0.1" value="0"></label><label>初始程式 Z <input id="start-z" type="number" step="0.1" value="0"></label></div><p>G28 參考點是機械座標，與 G54 工件原點分開；預設 Z50 只是可修改的教學設定。初始主軸機械座標 = G54 機械原點 + 初始程式座標。</p></details>
+      </div>
+      <div class="results-panel panel"><div class="panel-heading"><div><p class="eyebrow">05 / REVIEW</p><h2>逐段檢查</h2></div><span id="result-count" class="subtle">尚未解析</span></div><div id="diagnostics" class="diagnostics" role="region" aria-label="完整診斷提示"></div><div id="block-list" class="block-list"></div></div>
+    </section>
+    <footer>教學用幾何路徑模擬。控制器參數、實際刀補、夾治具與碰撞須在實機或合格模擬軟體另行確認。</footer>
+  </main>
+  <script src="extensions.js"></script>
+  <script src="tool-library.js"></script>
+  <script src="cutter-comp.js"></script>
+  <script src="cut-footprint.js"></script>
+  <script src="powermill.js"></script>
+  <script src="simulator.js"></script>
+  <script src="view-geometry.js"></script>
+  <script src="diagnostics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
