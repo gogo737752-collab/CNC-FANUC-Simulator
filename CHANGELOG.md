@@ -2,7 +2,7 @@
 
 This file records verified public project changes. Earlier local development dates and releases are not reconstructed.
 
-## Unreleased
+## v1.3.0 — 2026-12-09
 
 - Prepared a public source tree from the existing offline simulator without replacing the simulation engine.
 - Added bilingual project documentation, contributor and security guidance, and Node.js CI.
@@ -10,4 +10,4 @@ This file records verified public project changes. Earlier local development dat
 - Removed the local exam PDF link and exam identifier from the public interface.
 - Preserved PowerMill-style import, Big5/CP950 decoding, tool comments, and coordinate-only preview.
 
-No public release or GitHub history is claimed yet.
+This is the first public release. The version follows the existing local V1.3 feature milestone; earlier public releases are not claimed.

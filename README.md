@@ -1,6 +1,6 @@
 # CNC FANUC Simulator
 
-[English](README.en.md) · [繁體中文操作教學](docs/USER_GUIDE.zh-TW.md) · [測試方法](docs/TESTING.md) · [發布前報告](docs/PRE_RELEASE_AUDIT.zh-TW.md)
+[English](README.en.md) · [線上展示](https://gogo737752-collab.github.io/CNC-FANUC-Simulator/) · [繁體中文操作教學](docs/USER_GUIDE.zh-TW.md) · [測試方法](docs/TESTING.md) · [發布前報告](docs/PRE_RELEASE_AUDIT.zh-TW.md)
 
 一個可直接離線開啟的 CNC 銑床刀路教學工具。輸入 FANUC 風格 G-code，逐段查看刀具路徑、座標、刀具與 H/D 補正，以及警示。以乙級銑床學習情境設計，但**不含官方技能檢定題目或解答**。本專案與 FANUC、Autodesk PowerMill 或技能檢定機構無關。
 

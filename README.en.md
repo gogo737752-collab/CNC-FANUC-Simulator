@@ -1,6 +1,6 @@
 # CNC FANUC Simulator
 
-[繁體中文](README.md) · [User guide in Traditional Chinese](docs/USER_GUIDE.zh-TW.md) · [Testing](docs/TESTING.md) · [Pre-release audit](docs/PRE_RELEASE_AUDIT.zh-TW.md)
+[繁體中文](README.md) · [Live demo](https://gogo737752-collab.github.io/CNC-FANUC-Simulator/) · [User guide in Traditional Chinese](docs/USER_GUIDE.zh-TW.md) · [Testing](docs/TESTING.md) · [Pre-release audit](docs/PRE_RELEASE_AUDIT.zh-TW.md)
 
 An offline educational tool for inspecting CNC milling toolpaths. Paste FANUC-style G-code and step through motion, coordinates, tool and H/D offsets, and diagnostics. It is designed for milling education and includes no official certification exam questions or answers. This project is independent of FANUC, Autodesk PowerMill, and certification bodies.
 
